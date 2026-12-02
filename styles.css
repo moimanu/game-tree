@@ -1,0 +1,420 @@
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-hover: #1c1c1c;
+    --border: #262626;
+    --border-strong: #3f3f46;
+    --text: #f4f4f5;
+    --text-muted: #71717a;
+    --max-accent: #38bdf8;
+    --min-accent: #f59e0b;
+    --pv-color: #10b981;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+    user-select: none;
+}
+
+button,
+select,
+input,
+textarea {
+    font-family: inherit;
+}
+
+/* Barra de controles minimalista flutuante */
+.hud {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(20, 20, 20, 0.88);
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    border-radius: 8px;
+    backdrop-filter: blur(8px);
+}
+
+.hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hud-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-icon {
+    padding: 6px 7px;
+}
+
+.is-hidden {
+    display: none;
+}
+
+.btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+}
+
+.btn.active {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: var(--pv-color);
+    color: var(--pv-color);
+}
+
+.select-depth {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+}
+
+.select-depth:hover {
+    border-color: var(--border-strong);
+}
+
+/* Legenda discreta no canto inferior direito */
+.legend {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(20, 20, 20, 0.88);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    backdrop-filter: blur(8px);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+/* Canvas SVG */
+#canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+}
+
+#canvas.dragging {
+    cursor: grabbing;
+}
+
+/* Estilos dos elementos SVG do grafo */
+.edge {
+    fill: none;
+    stroke: #262626;
+    stroke-width: 1.5;
+    transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.edge.dimmed {
+    opacity: 0.1;
+}
+
+.edge.highlighted {
+    stroke: var(--pv-color);
+    stroke-width: 3;
+    opacity: 1;
+}
+
+.node-group {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.node-group.dimmed {
+    opacity: 0.14;
+}
+
+.node-bg {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition: stroke 0.18s ease, stroke-width 0.18s ease, fill 0.18s ease;
+}
+
+.node-group.turn-max .node-bg {
+    stroke: rgba(56, 189, 248, 0.45);
+}
+
+.node-group.turn-min .node-bg {
+    stroke: rgba(245, 158, 11, 0.45);
+    stroke-dasharray: 3 2;
+}
+
+.node-group.terminal .node-bg {
+    stroke: #3f3f46;
+    stroke-dasharray: none;
+}
+
+.node-group:hover .node-bg {
+    fill: #1c1c1c;
+    stroke: #e4e4e7;
+    stroke-dasharray: none;
+}
+
+.node-group.highlighted .node-bg {
+    fill: #111c18;
+    stroke: var(--pv-color);
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+}
+
+.node-group.selected-root .node-bg {
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+}
+
+.grid-line {
+    stroke: #2e2e32;
+    stroke-width: 1;
+}
+
+.mark-x {
+    stroke: var(--max-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.mark-o {
+    fill: none;
+    stroke: var(--min-accent);
+    stroke-width: 1.8;
+}
+
+.val-badge {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.val-pos {
+    fill: var(--max-accent);
+}
+
+.val-neg {
+    fill: var(--min-accent);
+}
+
+.val-zero {
+    fill: #a1a1aa;
+}
+
+.node-group.highlighted .val-badge {
+    fill: var(--pv-color);
+}
+
+@media (max-width: 720px) {
+    .legend {
+        display: none;
+    }
+}
+
+/* ========================================================================
+   MODO DEPURAÇÃO (TELA DIVIDIDA + PSEUDOCÓDIGO)
+   ======================================================================== */
+.debug-panel {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 50vw;
+    height: 100vh;
+    background: #0d0d0d;
+    border-left: 1px solid var(--border);
+    padding: 24px 32px;
+    z-index: 15;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+body.debug-mode #canvas {
+    width: 50vw;
+}
+
+body.debug-mode .legend {
+    right: calc(50vw + 16px);
+}
+
+body.debug-mode .debug-panel {
+    display: flex;
+}
+
+.debug-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.debug-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.debug-controls .btn,
+.debug-controls .select-depth {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.debug-controls .btn-icon {
+    padding: 8px 10px;
+}
+
+.debug-controls .btn-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.debug-counter {
+    font-size: clamp(14px, 1.1vw, 17px);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.pseudocode {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: clamp(15px, 1.35vw, 22px);
+    line-height: 1.7;
+    overflow: auto;
+}
+
+.pseudo-line {
+    display: flex;
+    align-items: baseline;
+    padding: 3px 24px;
+    border-left: 3px solid transparent;
+    color: #a1a1aa;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.pseudo-line.active {
+    background: rgba(16, 185, 129, 0.16);
+    border-left-color: var(--pv-color);
+    color: var(--text);
+}
+
+.pseudo-ln {
+    width: 36px;
+    flex-shrink: 0;
+    color: #52525b;
+    font-size: 0.78em;
+    user-select: none;
+}
+
+.pseudo-line.active .pseudo-ln {
+    color: var(--pv-color);
+}
+
+.debug-status {
+    font-size: clamp(14px, 1.15vw, 19px);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+}
+
+/* Estados dos nós e arestas na árvore durante depuração */
+.node-group.dbg-unvisited {
+    opacity: 0.3;
+}
+
+.node-group.dbg-stack .node-bg {
+    stroke: #a1a1aa;
+    stroke-dasharray: none;
+}
+
+.node-group.dbg-current .node-bg {
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    fill: #18181b;
+    stroke-dasharray: none;
+}
+
+.edge.dbg-unvisited {
+    opacity: 0.25;
+}
+
+.edge.dbg-stack {
+    stroke: #a1a1aa;
+    stroke-width: 2.2;
+    opacity: 1;
+}
+
